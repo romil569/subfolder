@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programs Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 40px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333333;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #333333;
+            font-weight: bold;
+        }
+
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #007bff;
+        }
+
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
+            gap: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 30px;
+            background-color: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            margin: 20px 0;
+            color: #c33;
+        }
+
+        .add-program-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .add-program-section h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            width: 70%;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .program-card {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 15px;
+            padding: 20px;
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .program-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #222222;
+        }
+
+        .subprograms-list {
+            list-style: disc;
+            margin-top: 15px;
+            margin-left: 20px;
+            font-size: 16px;
+            color: #555555;
+        }
+
+
+        .no-subprograms {
+            font-style: italic;
+            color: #888888;
+            padding: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .programs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .input-field {
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .input-field {
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Programs Manager</h1>
+            <div class="stats">
+                <span id="totalPrograms">Total Programs: 0</span>
+                <span id="totalSubprograms">Total Subprograms: 0</span>
+            </div>
+        </div>
+
+        <div class="add-program-section">
+            <h3>Add New Program</h3>
+            <div class="input-group">
+                <input type="text" id="newProgramName" class="input-field" placeholder="Program Name">
+                <button id="addProgramBtn" class="btn btn-success" style="margin-left: 10px;">Add Program</button>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search programs by name...">
+        </div>
+
+        <div id="loading" class="loading">Loading programs...</div>
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="programsContainer" class="programs-grid">
+            <!-- Programs will be rendered here -->
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let allPrograms = [];
+        let filteredPrograms = [];
+
+        // DOM elements
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error');
+        const programsContainer = document.getElementById('programsContainer');
+        const newProgramNameEl = document.getElementById('newProgramName');
+        const addProgramBtn = document.getElementById('addProgramBtn');
+        const searchInput = document.getElementById('searchInput');
+        const totalProgramsEl = document.getElementById('totalPrograms');
+        const totalSubprogramsEl = document.getElementById('totalSubprograms');
+
+        // Fetch programs from backend
+        async function fetchPrograms() {
+            try {
+                showLoading();
+                hideError();
+
+                const response = await fetch('http://localhost:8081/programs');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const programs = await response.json();
+                allPrograms = programs;
+                filteredPrograms = programs;
+
+                renderPrograms(filteredPrograms);
+                updateStats(filteredPrograms);
+
+            } catch (error) {
+                showError(`Failed to load programs: ${error.message}`);
+                console.error('Error fetching programs:', error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            loadingEl.style.display = 'block';
+            programsContainer.innerHTML = '';
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            loadingEl.style.display = 'none';
+        }
+
+        // Show error message
+        function showError(message) {
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        // Hide error message
+        function hideError() {
+            errorEl.style.display = 'none';
+        }
+
+        // Render programs to the DOM
+        function renderPrograms(programs) {
+            programsContainer.innerHTML = '';
+
+            if (programs.length === 0) {
+                programsContainer.innerHTML = '<div class="no-subprograms">No programs found matching your search.</div>';
+                return;
+            }
+
+            programs.forEach(program => {
+                const programCard = createProgramCard(program);
+                programsContainer.appendChild(programCard);
+            });
+        }
+
+        // Create a program card element
+        function createProgramCard(program) {
+            const card = document.createElement('div');
+            card.className = 'program-card';
+
+            card.innerHTML = `
+                <div class="program-title">${escapeHtml(program.name)}</div>
+                <div class="subprograms-section">
+                    ${renderSubprograms(program.subprograms)}
+                </div>
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="addSubprogram(${program.id})">Add Subprogram</button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Render subprograms list
+        function renderSubprograms(subprograms) {
+            if (subprograms.length === 0) {
+                return '<div class="no-subprograms">No subprograms available</div>';
+            }
+
+            return `
+                <ul class="subprograms-list">
+                    ${subprograms.map(subprogram => `
+                        <li>${escapeHtml(subprogram.name)}</li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        // Update statistics
+        function updateStats(programs) {
+            const totalPrograms = programs.length;
+            const totalSubprograms = programs.reduce((sum, program) => sum + program.subprograms.length, 0);
+
+            totalProgramsEl.textContent = `Total Programs: ${totalPrograms}`;
+            totalSubprogramsEl.textContent = `Total Subprograms: ${totalSubprograms}`;
+        }
+
+        // Filter programs based on search input
+        function filterPrograms(searchTerm) {
+            if (!searchTerm.trim()) {
+                filteredPrograms = allPrograms;
+            } else {
+                filteredPrograms = allPrograms.filter(program =>
+                    program.name.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+
+            renderPrograms(filteredPrograms);
+            updateStats(filteredPrograms);
+        }
+
+        // Add new program (placeholder)
+        function addProgram() {
+            alert('Add Program functionality (placeholder - does not call backend yet)');
+        }
+
+        // Add subprogram (placeholder)
+        function addSubprogram(programId) {
+            alert(`Add Subprogram functionality for Program ID: ${programId} (placeholder - does not call backend yet)`);
+        }
+
+        // Utility function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        addProgramBtn.addEventListener('click', addProgram);
+        searchInput.addEventListener('input', (e) => {
+            filterPrograms(e.target.value);
+        });
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchPrograms();
+        });
+    </script>
+</body>
+</html>

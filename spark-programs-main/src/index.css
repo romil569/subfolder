@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 220 100% 99%; /* Light, airy background */
+    --foreground: 220 20% 20%; /* Darker text for contrast */
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 20%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 20%;
+
+    --primary: 240 70% 60%; /* A vibrant blue for primary actions */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 20% 95%; /* A soft grey for secondary elements */
+    --secondary-foreground: 220 20% 20%;
+
+    --muted: 210 20% 95%;
+    --muted-foreground: 215 15% 45%;
+
+    --accent: 240 70% 60%; /* Matching accent to primary for consistency */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 80% 60%; /* Clear destructive color */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 10% 90%; /* Lighter border */
+    --input: 210 10% 90%;
+    --ring: 240 70% 60%;
+
+    --radius: 0.75rem; /* Slightly softer corners */
+
+    --sidebar-background: 220 100% 97%; /* Lighter sidebar background */
+    --sidebar-foreground: 220 20% 20%;
+    --sidebar-primary: 240 70% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 20% 95%;
+    --sidebar-accent-foreground: 220 20% 20%;
+    --sidebar-border: 210 10% 90%;
+    --sidebar-ring: 240 70% 60%;
+  }
+
+  .dark {
+    --background: 220 20% 15%; /* Darker, sophisticated background */
+    --foreground: 210 20% 90%; /* Lighter text for dark mode */
+
+    --card: 220 20% 18%;
+    --card-foreground: 210 20% 90%;
+
+    --popover: 220 20% 18%;
+    --popover-foreground: 210 20% 90%;
+
+    --primary: 240 70% 60%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 15% 25%;
+    --secondary-foreground: 210 20% 90%;
+
+    --muted: 210 15% 25%;
+    --muted-foreground: 215 10% 60%;
+
+    --accent: 240 70% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 15% 25%;
+    --input: 210 15% 25%;
+    --ring: 240 70% 60%;
+    --sidebar-background: 220 20% 12%;
+    --sidebar-foreground: 210 20% 90%;
+    --sidebar-primary: 240 70% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 15% 25%;
+    --sidebar-accent-foreground: 210 20% 90%;
+    --sidebar-border: 210 15% 25%;
+    --sidebar-ring: 240 70% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    background-image: url('https://www.transparenttextures.com/patterns/stardust.png'), linear-gradient(to bottom right, hsl(240, 80%, 10%), hsl(280, 60%, 20%));
+    background-attachment: fixed;
+    background-size: cover;
+    animation: subtle-nebula-shift 60s infinite alternate ease-in-out;
+  }
+}
+
+@keyframes subtle-nebula-shift {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
